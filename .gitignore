@@ -1,0 +1,6 @@
+# 不上传的文件
+chat_history.db
+__pycache__/
+*.pyc
+.env
+test_deepseek.py

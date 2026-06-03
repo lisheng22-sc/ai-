@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮衣阁 - AI 客服助手</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- ========== 聊天窗口整体容器 ========== -->
+    <div class="chat-container">
+
+        <!-- ========== 顶部标题栏 ========== -->
+        <div class="chat-header">
+            <div class="header-avatar">👗</div>
+            <div class="header-info">
+                <h2>潮衣阁 · 智能客服</h2>
+                <span class="online-status">🟢 在线 · 随时为您服务</span>
+            </div>
+            <button class="new-chat-btn" id="newChatBtn" title="开始新对话">🔄 新对话</button>
+        </div>
+
+        <!-- ========== 消息显示区域 ========== -->
+        <div class="chat-body" id="chatBody">
+            <!-- 机器人欢迎消息 -->
+            <div class="message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble">
+                    <p>您好！欢迎来到 <b>潮衣阁</b> 🌸</p>
+                    <p>我是您的专属客服小助手，可以帮您解答：</p>
+                    <ul>
+                        <li>👚 产品咨询（款式、面料、尺码）</li>
+                        <li>📦 订单查询与物流跟踪</li>
+                        <li>🔄 退换货政策与流程</li>
+                        <li>💰 优惠活动与会员权益</li>
+                    </ul>
+                    <p>请问有什么可以帮您的？</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 快捷问题按钮 ========== -->
+        <div class="quick-questions" id="quickQuestions">
+            <button class="quick-btn" data-question="我想查一下我的订单">📦 查订单</button>
+            <button class="quick-btn" data-question="退换货的流程是什么？">🔄 退换货</button>
+            <button class="quick-btn" data-question="这件衣服有什么尺码？">📏 尺码咨询</button>
+            <button class="quick-btn" data-question="现在有什么优惠活动？">💰 优惠活动</button>
+        </div>
+
+        <!-- ========== 底部输入区域 ========== -->
+        <div class="chat-footer">
+            <input
+                type="text"
+                id="userInput"
+                class="chat-input"
+                placeholder="输入您的问题，按回车发送..."
+                autocomplete="off"
+            >
+            <button id="sendBtn" class="send-btn">发送</button>
+        </div>
+
+    </div>
+
+    <!-- 引入 JavaScript -->
+    <script src="/static/script.js"></script>
+</body>
+</html>
