@@ -1,0 +1,18 @@
+# Render Blueprint 配置文件
+# 连接到 GitHub 仓库后，Render 会自动读取此文件
+
+services:
+  - type: web
+    name: chaoyige-shop          # 服务名称
+    env: python
+    region: singapore            # 亚洲服务器（新加坡）— 国内访问更快
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+    plan: free                   # 免费方案
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false              # 需手动在 Render 面板填写（安全）
+      - key: SECRET_KEY
+        sync: false              # Flask session 加密密钥
+      - key: ADMIN_PASSWORD
+        sync: false              # 管理员后台密码

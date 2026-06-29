@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮衣阁 · 管理后台</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- ========== 侧边栏 ========== -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">👗</span>
+            <span class="brand-text">潮衣阁</span>
+            <span class="brand-badge">管理后台</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-tab="dashboard">
+                <span class="nav-icon">📊</span> 仪表盘
+            </button>
+            <button class="nav-item" data-tab="knowledge">
+                <span class="nav-icon">📚</span> 知识库管理
+            </button>
+            <button class="nav-item" data-tab="products">
+                <span class="nav-icon">🛍️</span> 商品管理
+            </button>
+            <button class="nav-item" data-tab="conversations">
+                <span class="nav-icon">💬</span> 对话历史
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/" class="back-shop-btn" target="_blank">🏠 返回店铺</a>
+        </div>
+    </aside>
+
+    <!-- ========== 主内容区 ========== -->
+    <main class="admin-main">
+
+        <!-- ===== 仪表盘 ===== -->
+        <section class="tab-content active" id="tab-dashboard">
+            <h2 class="tab-title">📊 数据概览</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">🛍️</div>
+                    <div class="stat-value" id="statProducts">-</div>
+                    <div class="stat-label">商品总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-value" id="statKnowledge">-</div>
+                    <div class="stat-label">知识库条目</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-value" id="statMessages">-</div>
+                    <div class="stat-label">对话消息</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statSessions">-</div>
+                    <div class="stat-label">独立会话</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">📋 最近对话</div>
+                <div class="panel-body" id="recentConversations">
+                    <p class="empty-text">加载中…</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 知识库管理 ===== -->
+        <section class="tab-content" id="tab-knowledge">
+            <div class="tab-header-row">
+                <h2 class="tab-title">📚 知识库管理</h2>
+                <button class="btn-primary" id="btnAddKnowledge">＋ 添加条目</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:140px">类别名</th>
+                            <th>关键词</th>
+                            <th>回答内容</th>
+                            <th style="width:120px">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="knowledgeTableBody">
+                        <tr><td colspan="4" class="empty-text">加载中…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== 商品管理 ===== -->
+        <section class="tab-content" id="tab-products">
+            <div class="tab-header-row">
+                <h2 class="tab-title">🛍️ 商品管理</h2>
+                <button class="btn-primary" id="btnAddProduct">＋ 添加商品</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:50px">ID</th>
+                            <th>名称</th>
+                            <th style="width:80px">分类</th>
+                            <th style="width:70px">价格</th>
+                            <th style="width:70px">销量</th>
+                            <th style="width:60px">评分</th>
+                            <th style="width:120px">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr><td colspan="7" class="empty-text">加载中…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== 对话历史 ===== -->
+        <section class="tab-content" id="tab-conversations">
+            <h2 class="tab-title">💬 对话历史</h2>
+            <div class="conversation-layout">
+                <div class="conv-sidebar">
+                    <input type="text" class="conv-search" id="convSearch" placeholder="🔍 搜索消息内容...">
+                    <div class="conv-list" id="convList">
+                        <p class="empty-text">加载中…</p>
+                    </div>
+                </div>
+                <div class="conv-detail" id="convDetail">
+                    <div class="conv-placeholder">👈 点击左侧会话查看详情</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ========== 知识库编辑弹窗 ========== -->
+<div class="modal-overlay" id="knowledgeModal">
+    <div class="modal-content modal-form">
+        <div class="modal-header">
+            <span id="knowledgeModalTitle">添加知识库条目</span>
+            <button class="modal-close-btn" onclick="closeKnowledgeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="kEditMode" value="add">
+            <input type="hidden" id="kOldCategory" value="">
+            <label class="form-label">类别名</label>
+            <input type="text" class="form-input" id="kCategory" placeholder="如：退换货政策">
+            <label class="form-label">关键词（用逗号分隔）</label>
+            <input type="text" class="form-input" id="kKeywords" placeholder="如：退货,换货,退款">
+            <label class="form-label">回复内容</label>
+            <textarea class="form-textarea" id="kAnswer" rows="6" placeholder="输入机器人回复内容..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeKnowledgeModal()">取消</button>
+            <button class="btn-primary" id="btnSaveKnowledge">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 商品编辑弹窗 ========== -->
+<div class="modal-overlay" id="productModal">
+    <div class="modal-content modal-form modal-wide">
+        <div class="modal-header">
+            <span id="productModalTitle">添加商品</span>
+            <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+        </div>
+        <div class="modal-body modal-body-2col">
+            <input type="hidden" id="pEditMode" value="add">
+            <input type="hidden" id="pOldId" value="">
+            <div class="form-group">
+                <label class="form-label">商品名称</label>
+                <input type="text" class="form-input" id="pName" placeholder="商品名称">
+            </div>
+            <div class="form-group">
+                <label class="form-label">分类</label>
+                <select class="form-input" id="pCategory">
+                    <option value="连衣裙">连衣裙</option>
+                    <option value="T恤">T恤</option>
+                    <option value="裤装">裤装</option>
+                    <option value="外套">外套</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">售价 (元)</label>
+                <input type="number" class="form-input" id="pPrice" placeholder="299">
+            </div>
+            <div class="form-group">
+                <label class="form-label">原价 (元)</label>
+                <input type="number" class="form-input" id="pOriginalPrice" placeholder="399">
+            </div>
+            <div class="form-group">
+                <label class="form-label">销量</label>
+                <input type="number" class="form-input" id="pSales" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">评分 (1-5)</label>
+                <input type="number" class="form-input" id="pRating" step="0.1" min="1" max="5" placeholder="5.0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">颜色（逗号分隔）</label>
+                <input type="text" class="form-input" id="pColors" placeholder="黑色,白色,粉色">
+            </div>
+            <div class="form-group">
+                <label class="form-label">尺码（逗号分隔）</label>
+                <input type="text" class="form-input" id="pSizes" placeholder="S,M,L,XL">
+            </div>
+            <div class="form-group">
+                <label class="form-label">图片路径</label>
+                <input type="text" class="form-input" id="pImagePath" placeholder="/static/images/xxx.webp">
+            </div>
+            <div class="form-group">
+                <label class="form-label">背景色</label>
+                <input type="text" class="form-input" id="pImageColor" placeholder="#fce4ec">
+            </div>
+            <div class="form-group form-group-full">
+                <label class="form-label">商品描述</label>
+                <textarea class="form-textarea" id="pDescription" rows="3" placeholder="商品描述..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeProductModal()">取消</button>
+            <button class="btn-primary" id="btnSaveProduct">保存</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

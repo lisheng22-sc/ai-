@@ -9,7 +9,8 @@
     box-sizing: border-box;
 }
 
-body {
+/* body 样式仅作用于聊天页面，店铺页面使用 shop.css */
+body.chat-page {
     font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
     background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%);
     min-height: 100vh;

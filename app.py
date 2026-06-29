@@ -9,26 +9,39 @@ import sqlite3
 import os
 from datetime import datetime
 
+# 加载 .env 文件（必须在读取环境变量之前）
+from dotenv import load_dotenv
+load_dotenv()
+
 # Windows 下强制 UTF-8 编码
 if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-from flask import Flask, render_template, request, jsonify, g
+from functools import wraps
+from flask import Flask, render_template, request, jsonify, g, session, redirect, url_for
 from flask_cors import CORS
 from openai import OpenAI
 
 # ============================================
 # 配置区
 # ============================================
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "sk-a81287eb10da4297b399638205af66ef")
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+if not DEEPSEEK_API_KEY:
+    raise RuntimeError("❌ 请设置环境变量 DEEPSEEK_API_KEY")
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 MODEL_NAME = "deepseek-chat"
-DATABASE = "chat_history.db"           # SQLite 数据库文件
-KNOWLEDGE_BASE_FILE = "knowledge_base.json"  # 知识库文件
+DATABASE = "data/chat_history.db"           # SQLite 数据库文件
+KNOWLEDGE_BASE_FILE = "data/knowledge_base.json"  # 知识库文件
+PRODUCTS_FILE = "data/products.json"              # 商品数据文件
 
 # 创建 Flask 应用
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "chaoyige-admin-secret-2026")
 CORS(app)
+app.config['TEMPLATES_AUTO_RELOAD'] = True  # 模板修改后自动重新加载
+
+# 管理员密码（可通过环境变量 ADMIN_PASSWORD 覆盖）
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Ls20040901")
 
 # 创建 DeepSeek 客户端
 client = OpenAI(
@@ -47,6 +60,31 @@ def load_knowledge_base():
         return json.load(f)
 
 knowledge_base = load_knowledge_base()
+
+# ============================================
+# 加载商品数据
+# ============================================
+def load_products():
+    """从 JSON 文件加载商品数据"""
+    if not os.path.exists(PRODUCTS_FILE):
+        return []
+    with open(PRODUCTS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+products_data = load_products()
+
+# ============================================
+# 数据持久化函数（管理员后台用）
+# ============================================
+def save_knowledge_base():
+    """保存知识库到 JSON 文件"""
+    with open(KNOWLEDGE_BASE_FILE, "w", encoding="utf-8") as f:
+        json.dump(knowledge_base, f, ensure_ascii=False, indent=2)
+
+def save_products():
+    """保存商品数据到 JSON 文件"""
+    with open(PRODUCTS_FILE, "w", encoding="utf-8") as f:
+        json.dump(products_data, f, ensure_ascii=False, indent=2)
 
 # ============================================
 # 系统提示词（专业级）
@@ -304,17 +342,273 @@ def knowledge_api():
     })
 
 # ============================================
+# 路由：商品 API
+# ============================================
+@app.route("/api/products")
+def products_api():
+    """返回所有商品列表（支持分类筛选）"""
+    category = request.args.get("category", "")
+    if category:
+        filtered = [p for p in products_data if p.get("category") == category]
+        return jsonify(filtered)
+    return jsonify(products_data)
+
+@app.route("/api/products/<int:product_id>")
+def product_detail_api(product_id):
+    """返回单个商品详情"""
+    for p in products_data:
+        if p["id"] == product_id:
+            return jsonify(p)
+    return jsonify({"error": "商品不存在"}), 404
+
+# ============================================
+# 管理员认证
+# ============================================
+def login_required(f):
+    """登录验证装饰器：页面请求重定向到登录页，API 请求返回 401 JSON"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get("admin_logged_in"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "未登录", "redirect": "/admin/login"}), 401
+            return redirect(url_for("admin_login"))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    """管理员登录页面"""
+    error = None
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        if password == ADMIN_PASSWORD:
+            session["admin_logged_in"] = True
+            return redirect(url_for("admin_panel"))
+        error = "密码错误，请重试"
+    # 已登录直接跳转
+    if session.get("admin_logged_in"):
+        return redirect(url_for("admin_panel"))
+    return render_template("login.html", error=error)
+
+@app.route("/admin/logout")
+def admin_logout():
+    """退出登录"""
+    session.pop("admin_logged_in", None)
+    return redirect(url_for("admin_login"))
+
+# ============================================
+# 路由：管理后台页面
+# ============================================
+@app.route("/admin")
+@login_required
+def admin_panel():
+    """管理员后台页面"""
+    return render_template("admin.html")
+
+# ============================================
+# 管理 API：仪表盘统计
+# ============================================
+@app.route("/api/admin/stats")
+@login_required
+def admin_stats():
+    """返回仪表盘统计数据"""
+    db = get_db()
+    total_messages = db.execute("SELECT COUNT(*) FROM conversations").fetchone()[0]
+    sessions = db.execute("SELECT COUNT(DISTINCT session_id) FROM conversations").fetchone()[0]
+    return jsonify({
+        "products": len(products_data),
+        "knowledge": len(knowledge_base),
+        "messages": total_messages,
+        "sessions": sessions,
+    })
+
+# ============================================
+# 管理 API：对话会话列表
+# ============================================
+@app.route("/api/admin/conversations")
+@login_required
+def admin_conversations():
+    """返回所有对话会话（按 session_id 分组）"""
+    db = get_db()
+    rows = db.execute("""
+        SELECT session_id, COUNT(*) as msg_count,
+               MIN(created_at) as first_time, MAX(created_at) as last_time
+        FROM conversations
+        GROUP BY session_id
+        ORDER BY last_time DESC
+        LIMIT 100
+    """).fetchall()
+    sessions = []
+    for r in rows:
+        sessions.append({
+            "session_id": r["session_id"],
+            "msg_count": r["msg_count"],
+            "first_time": r["first_time"],
+            "last_time": r["last_time"],
+        })
+    return jsonify(sessions)
+
+@app.route("/api/admin/conversations/<session_id>")
+@login_required
+def admin_conversation_detail(session_id):
+    """返回指定会话的完整消息"""
+    messages = get_history(session_id, limit=200)
+    return jsonify({"session_id": session_id, "messages": messages})
+
+# ============================================
+# 管理 API：知识库 CRUD
+# ============================================
+@app.route("/api/admin/knowledge", methods=["POST"])
+@login_required
+def admin_add_knowledge():
+    """添加知识库条目"""
+    global knowledge_base
+    data = request.get_json()
+    category = data.get("category", "").strip()
+    keywords = data.get("keywords", [])
+    answer = data.get("answer", "").strip()
+
+    if not category or not answer:
+        return jsonify({"error": "类别名和答案不能为空"}), 400
+    if category in knowledge_base:
+        return jsonify({"error": f"类别「{category}」已存在，请用编辑功能"}), 400
+
+    knowledge_base[category] = {"keywords": keywords, "answer": answer}
+    save_knowledge_base()
+    return jsonify({"ok": True, "category": category})
+
+@app.route("/api/admin/knowledge/<category>", methods=["PUT"])
+@login_required
+def admin_update_knowledge(category):
+    """更新知识库条目"""
+    global knowledge_base
+    data = request.get_json()
+
+    if category not in knowledge_base:
+        return jsonify({"error": f"类别「{category}」不存在"}), 404
+
+    # 支持修改类别名
+    new_category = data.get("category", category).strip()
+    keywords = data.get("keywords", knowledge_base[category]["keywords"])
+    answer = data.get("answer", knowledge_base[category]["answer"])
+
+    if new_category != category:
+        # 改名：删除旧的，新增
+        if new_category in knowledge_base:
+            return jsonify({"error": f"目标类别「{new_category}」已存在"}), 400
+        del knowledge_base[category]
+
+    knowledge_base[new_category] = {"keywords": keywords, "answer": answer}
+    save_knowledge_base()
+    return jsonify({"ok": True, "category": new_category})
+
+@app.route("/api/admin/knowledge/<category>", methods=["DELETE"])
+@login_required
+def admin_delete_knowledge(category):
+    """删除知识库条目"""
+    global knowledge_base
+    if category not in knowledge_base:
+        return jsonify({"error": f"类别「{category}」不存在"}), 404
+
+    del knowledge_base[category]
+    save_knowledge_base()
+    return jsonify({"ok": True})
+
+# ============================================
+# 管理 API：商品 CRUD
+# ============================================
+@app.route("/api/admin/products", methods=["POST"])
+@login_required
+def admin_add_product():
+    """添加商品"""
+    global products_data
+    data = request.get_json()
+
+    # 自动生成新 ID
+    max_id = max((p["id"] for p in products_data), default=0)
+    new_product = {
+        "id": max_id + 1,
+        "name": data.get("name", ""),
+        "category": data.get("category", ""),
+        "price": int(data.get("price", 0)),
+        "originalPrice": int(data.get("originalPrice", 0)),
+        "sales": int(data.get("sales", 0)),
+        "rating": float(data.get("rating", 5.0)),
+        "colors": data.get("colors", []),
+        "sizes": data.get("sizes", []),
+        "image": data.get("image", ""),
+        "imageColor": data.get("imageColor", "#f0e0e5"),
+        "imagePath": data.get("imagePath", ""),
+        "description": data.get("description", ""),
+        "reviews": data.get("reviews", []),
+    }
+
+    if not new_product["name"] or not new_product["category"]:
+        return jsonify({"error": "商品名称和分类不能为空"}), 400
+
+    products_data.append(new_product)
+    save_products()
+    return jsonify({"ok": True, "product": new_product})
+
+@app.route("/api/admin/products/<int:product_id>", methods=["PUT"])
+@login_required
+def admin_update_product(product_id):
+    """更新商品"""
+    global products_data
+    data = request.get_json()
+
+    for i, p in enumerate(products_data):
+        if p["id"] == product_id:
+            products_data[i].update({
+                "name": data.get("name", p["name"]),
+                "category": data.get("category", p["category"]),
+                "price": int(data.get("price", p["price"])),
+                "originalPrice": int(data.get("originalPrice", p["originalPrice"])),
+                "sales": int(data.get("sales", p["sales"])),
+                "rating": float(data.get("rating", p["rating"])),
+                "colors": data.get("colors", p["colors"]),
+                "sizes": data.get("sizes", p["sizes"]),
+                "image": data.get("image", p["image"]),
+                "imageColor": data.get("imageColor", p["imageColor"]),
+                "imagePath": data.get("imagePath", p["imagePath"]),
+                "description": data.get("description", p["description"]),
+                "reviews": data.get("reviews", p["reviews"]),
+            })
+            save_products()
+            return jsonify({"ok": True, "product": products_data[i]})
+
+    return jsonify({"error": "商品不存在"}), 404
+
+@app.route("/api/admin/products/<int:product_id>", methods=["DELETE"])
+@login_required
+def admin_delete_product(product_id):
+    """删除商品"""
+    global products_data
+    for i, p in enumerate(products_data):
+        if p["id"] == product_id:
+            del products_data[i]
+            save_products()
+            return jsonify({"ok": True})
+
+    return jsonify({"error": "商品不存在"}), 404
+
+# ============================================
 # 启动服务器
 # ============================================
+# 应用启动时自动初始化数据库
+init_db()
+print("📦 数据库已就绪")
+
 if __name__ == "__main__":
-    init_db()
-    # 云端部署时从环境变量读取端口，本地默认 5000
     port = int(os.environ.get("PORT", 5000))
     print("=" * 50)
     print("🛍️  潮衣阁 AI 客服机器人 已启动！")
     print(f"   访问地址: http://127.0.0.1:{port}")
     print(f"   AI 模型: {MODEL_NAME}")
     print(f"   知识库条目: {len(knowledge_base)} 条")
+    print(f"   商品数量: {len(products_data)} 件")
     print(f"   数据库: {DATABASE}")
     print("=" * 50)
+    # VS Code serverReadyAction 标记 — 不要修改这行！
+    print(f"Server ready at http://127.0.0.1:{port}")
     app.run(debug=False, host="0.0.0.0", port=port)

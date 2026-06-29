@@ -1,0 +1,259 @@
+/* =========================================
+   潮衣阁 — 店铺样式
+   ========================================= */
+
+/* --- 全局 --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background-color: #fafafa;
+    /* 十字网格纹理 — 大牌官网的高级感 */
+    background-image:
+        linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    color: #333;
+    padding-top: 56px;
+}
+
+/* --- 顶部导航 --- */
+.top-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    height: 56px;
+}
+.nav-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 100%; padding: 0 20px;
+}
+.logo { font-size: 22px; font-weight: 700; color: #e91e63; text-decoration: none; }
+.nav-links { display: flex; gap: 24px; }
+.nav-links a { text-decoration: none; color: #666; font-size: 14px; transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active { color: #e91e63; }
+
+/* --- Banner --- */
+.banner {
+    background: linear-gradient(135deg, #fafafa 0%, #f5f0f3 40%, #f0e8ec 100%);
+    padding: 50px 20px; text-align: center; color: #5a3040;
+    border-bottom: 1px solid #eee;
+}
+.banner-bottom {
+    border-bottom: none;
+    border-top: 1px solid #eee;
+    margin-top: 40px;
+    padding: 48px 20px;
+}
+.banner-bottom h1 { font-size: 22px; }
+.banner-bottom p { font-size: 14px; }
+.banner h1 { font-size: 32px; margin-bottom: 8px; }
+.banner p { font-size: 16px; opacity: 0.85; }
+
+/* --- 工具栏（顶部居中） --- */
+.toolbar { max-width: 800px; margin: 40px auto 20px; padding: 0 20px; text-align: center; }
+.search-box {
+    display: flex; align-items: center; background: #fff;
+    border-radius: 25px; padding: 14px 24px; margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.search-icon { font-size: 18px; margin-right: 10px; }
+.search-box input {
+    flex: 1; border: none; outline: none; font-size: 15px; font-family: inherit;
+}
+.category-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; justify-content: center; }
+.cat-btn {
+    padding: 8px 18px; border-radius: 20px; border: 1px solid #e0e0e0;
+    background: #fff; cursor: pointer; font-size: 13px; transition: all 0.2s;
+    font-family: inherit;
+}
+.cat-btn:hover { border-color: #e91e63; color: #e91e63; }
+.cat-btn.active { background: #e91e63; color: #fff; border-color: #e91e63; }
+.result-info { font-size: 13px; color: #999; }
+
+/* --- 商品网格 --- */
+.product-grid {
+    max-width: 1200px; margin: 0 auto; padding: 0 20px 40px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+}
+.product-card {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+.product-image {
+    height: 220px; display: flex; align-items: center; justify-content: center;
+    font-size: 48px; color: rgba(255,255,255,0.8); position: relative;
+    overflow: hidden;
+}
+.product-image .prod-tag {
+    position: absolute; top: 10px; left: 10px;
+    background: #e91e63; color: #fff; font-size: 12px;
+    padding: 2px 8px; border-radius: 4px;
+}
+.product-info { padding: 14px; }
+.product-info h3 {
+    font-size: 14px; font-weight: 500; margin-bottom: 6px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.product-price-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.product-price { color: #e91e63; font-size: 20px; font-weight: 700; }
+.product-price::before { content: "¥"; font-size: 14px; }
+.product-original-price { color: #999; font-size: 13px; text-decoration: line-through; }
+.product-meta { display: flex; justify-content: space-between; font-size: 12px; color: #999; }
+.product-rating { color: #f5a623; }
+
+/* --- 页脚 --- */
+.site-footer { text-align: center; padding: 24px; color: #999; font-size: 13px; background: #fff; border-top: 1px solid #eee; position: relative; }
+.admin-entry {
+    position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+    font-size: 18px; text-decoration: none; opacity: 0.3;
+    transition: opacity 0.2s;
+}
+.admin-entry:hover { opacity: 0.8; }
+
+/* --- 悬浮客服按钮 --- */
+.chat-float-btn {
+    position: fixed; bottom: 30px; left: 30px; z-index: 200;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #e91e63, #c2185b);
+    color: #fff; font-size: 26px; border: none; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(233,30,99,0.4);
+    transition: transform 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.chat-float-btn:hover { transform: scale(1.1); }
+.chat-badge {
+    position: absolute; top: -2px; right: -2px;
+    background: #ff4444; color: #fff; font-size: 11px;
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+}
+.chat-badge.show { opacity: 1; }
+
+/* --- 客服聊天弹窗 --- */
+.chat-popup {
+    position: fixed; bottom: 100px; left: 30px; z-index: 300;
+    width: 360px; height: 480px; background: #fff;
+    border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    display: none; flex-direction: column; overflow: hidden;
+}
+.chat-popup.open { display: flex; }
+.chat-popup-header {
+    background: linear-gradient(135deg, #e91e63, #c2185b);
+    color: #fff; padding: 14px 16px; display: flex;
+    justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600;
+}
+.chat-close-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+.chat-popup-body {
+    flex: 1; overflow-y: auto; padding: 14px; background: #fafafa;
+    display: flex; flex-direction: column; gap: 12px;
+}
+.chat-popup-body .message { max-width: 90%; }
+.chat-popup-body .message-avatar { font-size: 24px; }
+.chat-popup-body .message-bubble { font-size: 13px; padding: 10px 14px; }
+.chat-popup-footer {
+    display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #eee; background: #fff;
+}
+.popup-input {
+    flex: 1; border: 2px solid #f0e0e5; border-radius: 20px;
+    padding: 10px 14px; font-size: 14px; outline: none; font-family: inherit;
+}
+.popup-input:focus { border-color: #e91e63; }
+.popup-send-btn {
+    background: #e91e63; color: #fff; border: none; padding: 10px 18px;
+    border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+/* --- 商品详情弹窗 --- */
+.modal-overlay {
+    position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.5); display: none;
+    justify-content: center; align-items: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-content {
+    background: #fff; border-radius: 16px; max-width: 700px;
+    width: 100%; max-height: 85vh; overflow-y: auto; position: relative;
+}
+.modal-close-btn {
+    position: absolute; top: 12px; right: 16px; z-index: 10;
+    background: rgba(0,0,0,0.5); color: #fff; border: none;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.modal-image {
+    height: 300px; display: flex; align-items: center; justify-content: center;
+    font-size: 72px; color: rgba(255,255,255,0.8);
+    position: relative; overflow: hidden;
+}
+.modal-info { padding: 24px; }
+.modal-info h2 { font-size: 20px; margin-bottom: 12px; }
+.modal-price-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.modal-price { color: #e91e63; font-size: 28px; font-weight: 700; }
+.modal-price::before { content: "¥"; font-size: 18px; }
+.modal-original-price { color: #999; text-decoration: line-through; font-size: 15px; }
+.modal-desc { color: #666; line-height: 1.8; margin-bottom: 20px; font-size: 14px; }
+.modal-colors, .modal-sizes { margin-bottom: 16px; }
+.modal-colors h4, .modal-sizes h4 { font-size: 14px; margin-bottom: 8px; }
+.color-options, .size-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-tag, .size-tag {
+    padding: 6px 16px; border: 1px solid #ddd; border-radius: 20px;
+    cursor: pointer; font-size: 13px; transition: all 0.2s;
+}
+.color-tag:hover, .size-tag:hover { border-color: #e91e63; color: #e91e63; }
+.color-tag.selected, .size-tag.selected {
+    background: #e91e63; color: #fff; border-color: #e91e63;
+}
+
+/* --- 评论区 --- */
+.reviews-section { margin-top: 24px; border-top: 1px solid #eee; padding-top: 20px; }
+.reviews-section h4 { font-size: 16px; margin-bottom: 14px; }
+.review-item { padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+.review-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.review-user { font-weight: 600; }
+.review-stars { color: #f5a623; }
+.review-content { font-size: 14px; color: #555; line-height: 1.6; }
+.review-meta { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+/* --- 响应式 --- */
+@media (max-width: 1024px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .banner { padding: 30px 16px; }
+    .banner h1 { font-size: 24px; }
+    .chat-popup { width: calc(100vw - 40px); left: 20px; height: 420px; }
+    .modal-image { height: 200px; font-size: 48px; }
+}
+@media (max-width: 480px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .product-image { height: 160px; font-size: 36px; }
+    .product-info h3 { font-size: 13px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 13px; }
+}
+
+/* --- 商品真实图片 --- */
+.prod-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    top: 0; left: 0;
+}
+.modal-prod-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    top: 0; left: 0;
+}
+.product-image {
+    position: relative;
+    overflow: hidden;
+}
+.product-image span {
+    position: relative;
+    z-index: 1;
+}

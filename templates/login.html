@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录 · 潮衣阁</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%);
+            min-height: 100vh; display: flex;
+            justify-content: center; align-items: center;
+        }
+        .login-card {
+            background: #fff; border-radius: 20px;
+            padding: 48px 40px; width: 400px; max-width: 90vw;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .login-logo { font-size: 48px; margin-bottom: 8px; }
+        .login-title { font-size: 24px; font-weight: 700; color: #333; margin-bottom: 4px; }
+        .login-subtitle { font-size: 13px; color: #999; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; display: block; }
+        .form-input {
+            width: 100%; padding: 12px 16px;
+            border: 2px solid #f0e0e5; border-radius: 12px;
+            font-size: 16px; font-family: inherit; outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: #e91e63; }
+        .login-btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            color: #fff; border: none; border-radius: 25px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            font-family: inherit; margin-top: 8px;
+        }
+        .login-btn:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(233,30,99,0.35); }
+        .login-btn:active { transform: scale(0.97); }
+        .error-msg {
+            background: #fff0f0; color: #e53935;
+            padding: 10px 16px; border-radius: 10px;
+            font-size: 13px; margin-bottom: 16px;
+            border: 1px solid #ffcdd2;
+        }
+        .back-link {
+            display: inline-block; margin-top: 20px;
+            color: #999; text-decoration: none; font-size: 13px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #e91e63; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="login-logo">🔐</div>
+    <div class="login-title">潮衣阁 · 管理后台</div>
+    <div class="login-subtitle">请输入管理员密码以继续</div>
+
+    {% if error %}
+    <div class="error-msg">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/login">
+        <div class="form-group">
+            <label class="form-label">管理员密码</label>
+            <input type="password" class="form-input" name="password"
+                   placeholder="请输入密码" autofocus autocomplete="off">
+        </div>
+        <button type="submit" class="login-btn">登 录</button>
+    </form>
+
+    <a href="/" class="back-link">🏠 返回店铺首页</a>
+</div>
+
+</body>
+</html>

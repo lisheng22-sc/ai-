@@ -3,66 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>潮衣阁 - AI 客服助手</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <title>潮衣阁 - 时尚女装</title>
+    <link rel="stylesheet" href="/static/css/shop.css">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 
-    <!-- ========== 聊天窗口整体容器 ========== -->
-    <div class="chat-container">
-
-        <!-- ========== 顶部标题栏 ========== -->
-        <div class="chat-header">
-            <div class="header-avatar">👗</div>
-            <div class="header-info">
-                <h2>潮衣阁 · 智能客服</h2>
-                <span class="online-status">🟢 在线 · 随时为您服务</span>
+    <!-- ========== 顶部导航栏 ========== -->
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="/" class="logo">👗 潮衣阁</a>
+            <div class="nav-links">
+                <a href="/" class="active">店铺首页</a>
+                <a href="#products">全部商品</a>
+                <a href="#about">关于我们</a>
             </div>
-            <button class="new-chat-btn" id="newChatBtn" title="开始新对话">🔄 新对话</button>
         </div>
+    </nav>
 
-        <!-- ========== 消息显示区域 ========== -->
-        <div class="chat-body" id="chatBody">
-            <!-- 机器人欢迎消息 -->
+    <!-- ========== 搜索 & 筛选区（居中） ========== -->
+    <section class="toolbar" id="products">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索连衣裙、T恤、牛仔裤...">
+        </div>
+        <div class="category-filters" id="categoryFilters">
+            <button class="cat-btn active" data-cat="全部">全部</button>
+            <button class="cat-btn" data-cat="连衣裙">👗 连衣裙</button>
+            <button class="cat-btn" data-cat="T恤">👚 T恤/衬衫</button>
+            <button class="cat-btn" data-cat="裤装">👖 裤装/半身裙</button>
+            <button class="cat-btn" data-cat="外套">🧥 外套</button>
+        </div>
+        <div class="result-info">
+            共 <span id="productCount">12</span> 件商品
+        </div>
+    </section>
+
+    <!-- ========== 商品网格 ========== -->
+    <section class="product-grid" id="productGrid">
+        <!-- 由 JS 动态渲染 -->
+    </section>
+
+    <!-- ========== Banner 横幅（页面底部） ========== -->
+    <section class="banner banner-bottom">
+        <div class="banner-content">
+            <h1>🌸 初夏焕新季</h1>
+            <p>全场满299减50 · 新品8.8折 · 新会员送30元券</p>
+        </div>
+    </section>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="site-footer">
+        <p>© 2026 潮衣阁 Trendy Wardrobe | 客服热线 400-888-6666</p>
+        <a href="/admin" class="admin-entry" title="管理员后台">⚙️</a>
+    </footer>
+
+    <!-- ========== 悬浮客服按钮 ========== -->
+    <button class="chat-float-btn" id="chatFloatBtn" title="联系客服">
+        💬
+        <span class="chat-badge">1</span>
+    </button>
+
+    <!-- ========== 客服聊天弹窗 ========== -->
+    <div class="chat-popup" id="chatPopup">
+        <div class="chat-popup-header">
+            <span>👗 潮衣阁 · 智能客服</span>
+            <button class="chat-close-btn" id="chatCloseBtn">✕</button>
+        </div>
+        <div class="chat-popup-body" id="chatPopupBody">
+            <!-- 聊天消息动态插入 -->
             <div class="message bot-message">
                 <div class="message-avatar">🤖</div>
                 <div class="message-bubble">
                     <p>您好！欢迎来到 <b>潮衣阁</b> 🌸</p>
-                    <p>我是您的专属客服小助手，可以帮您解答：</p>
-                    <ul>
-                        <li>👚 产品咨询（款式、面料、尺码）</li>
-                        <li>📦 订单查询与物流跟踪</li>
-                        <li>🔄 退换货政策与流程</li>
-                        <li>💰 优惠活动与会员权益</li>
-                    </ul>
-                    <p>请问有什么可以帮您的？</p>
+                    <p>有什么可以帮您的？</p>
                 </div>
             </div>
         </div>
-
-        <!-- ========== 快捷问题按钮 ========== -->
-        <div class="quick-questions" id="quickQuestions">
-            <button class="quick-btn" data-question="我想查一下我的订单">📦 查订单</button>
-            <button class="quick-btn" data-question="退换货的流程是什么？">🔄 退换货</button>
-            <button class="quick-btn" data-question="这件衣服有什么尺码？">📏 尺码咨询</button>
-            <button class="quick-btn" data-question="现在有什么优惠活动？">💰 优惠活动</button>
+        <div class="chat-popup-footer">
+            <input type="text" id="popupInput" placeholder="输入问题..." class="popup-input">
+            <button id="popupSendBtn" class="popup-send-btn">发送</button>
         </div>
-
-        <!-- ========== 底部输入区域 ========== -->
-        <div class="chat-footer">
-            <input
-                type="text"
-                id="userInput"
-                class="chat-input"
-                placeholder="输入您的问题，按回车发送..."
-                autocomplete="off"
-            >
-            <button id="sendBtn" class="send-btn">发送</button>
-        </div>
-
     </div>
 
-    <!-- 引入 JavaScript -->
-    <script src="/static/script.js"></script>
+    <!-- ========== 商品详情弹窗 ========== -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-content" id="modalContent">
+            <!-- 由 JS 动态渲染 -->
+        </div>
+    </div>
+
+    <script src="/static/js/shop.js"></script>
 </body>
 </html>
